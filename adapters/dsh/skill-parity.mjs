@@ -83,6 +83,13 @@ relinking, scaffolding or pulling secrets. A changed environment requires prepar
   }
   if (skill.name === 'voidr-failure-analysis') {
     content = content.replace(/A routed tool missing[\s\S]*?which tool is unreachable and\nstop\.\n/, '')
+    content = replaceSection(content, '## Requested correction without a local checkout', '## Optional defect', '')
+    content = content.replace('Never call a tool that starts a Hive process except the scoped self-healing fallback below.', 'Never call a tool that starts a Hive process.')
+    content = content.replace(/^\| Resolve the selected plan, linked repository, and exact case slugs for a requested fix \| `test_plans_get_test_plan` \|\n/m, '')
+    content = content.replace(/^\| Check whether the linked test repository is present locally \| `voidr_workspace_inspect` \|\n/m, '')
+    content = content.replace(/^\| Dispatch a requested fix when the linked repository is absent locally \| `self_healing_trigger` \|\n/m, '')
+    content = content.replace('When it is absent, use only the\n  scoped self-healing fallback above for an explicitly requested correction.', 'When it is absent, use the DSH authoring skills described in the host contract.')
+    content = content.replace('the only\n  mutations allowed here are the scoped self-healing dispatch, the defect\n  write tools listed above, and `test_plans_update_test_case_tag`.', 'the only\n  mutations allowed here are the defect write tools listed above and\n  `test_plans_update_test_case_tag`.')
     content = replaceSection(content, '## Authentication', '## Resolve the execution', `## Authentication
 
 The Service authenticates every Voidr tool with the organization Service Account assigned to this DSH.

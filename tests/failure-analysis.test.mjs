@@ -69,6 +69,22 @@ test('failure analysis mutations are explicit and write-scoped', () => {
   assert.match(skill, /Never change a tag automatically/)
 })
 
+test('requested correction without a local checkout routes through scoped self-healing', () => {
+  const policy = loadPolicy()
+  const tool = 'self_healing_trigger'
+
+  assert.equal(policy.safeRemoteTools.includes(tool), true)
+  assert.equal(policy.writeRemoteTools.includes(tool), true)
+  assert.equal(policy.forbiddenTools.includes(tool), false)
+  assert.match(skill, /Analysis requests alone never dispatch a correction/)
+  assert.match(skill, /If the repository is absent, use the\s+platform's self-healing tool/)
+  assert.match(skill, /Confirm the exact `moduleSlug`, `suiteSlug`, and\s+`testCaseSlug`/)
+  assert.match(skill, /If the plan has\s+no linked repository, report that missing binding and stop/)
+  assert.match(skill, /Call `self_healing_trigger` once/)
+  assert.match(skill, /`caseSlug` \(the selected `testCaseSlug`\)/)
+  assert.match(skill, /not as an applied fix/)
+})
+
 test('failure analysis always links the evidence execution', () => {
   assert.match(
     skill,

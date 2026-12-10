@@ -755,7 +755,6 @@ for (const forbidden of [
   'recording_interpret_journey',
   'test_plan_generation_generate_test_plan_draft',
   'test_plan_generation_apply_test_plan_draft',
-  'failure_reports_self_healing_trigger',
   'system_batch_execute'
 ]) {
   test(`denies forbidden tool ${forbidden}`, () => {
@@ -769,6 +768,22 @@ for (const forbidden of [
     assert.match(output.permissionDecisionReason, /outside the plugin/i)
   })
 }
+
+test('allows the scoped self-healing MCP tool while retaining raw dispatch protection', () => {
+  const output = runHook({
+    sessionId: 'self-healing-skill-fallback',
+    cwd: process.cwd(),
+    toolName: 'voidr-self_healing_trigger',
+    toolArgs: {
+      testPlanId: '0123456789abcdef01234567',
+      moduleSlug: 'module',
+      suiteSlug: 'suite',
+      caseSlug: 'CASE-1',
+      reason: 'User requested a correction after the local checkout was absent.'
+    }
+  })
+  assert.deepEqual(output, {})
+})
 
 test('denies a forbidden tool nested in arbitrary arguments', () => {
   const output = runHook({

@@ -1,6 +1,6 @@
 ---
 name: voidr-failure-analysis
-description: Analyzes a failed Voidr Playwright execution or test using ClickHouse-backed evidence. Use when the user asks why a test failed, whether a failure is recurring, what evidence supports the cause, or whether to create, update, assign, or transition a defect or change the test governance tag.
+description: Analyzes failed Voidr Playwright tests with ClickHouse evidence and, when the user requests a fix but the test repository is unavailable locally, can dispatch platform self-healing. Also handles defect and governance tag requests.
 ---
 
 # Analyze Voidr failures
@@ -10,8 +10,8 @@ description: Analyzes a failed Voidr Playwright execution or test using ClickHou
 > says `ask_user`, use that tool with selectable options; plain chat text is
 > never a substitute.
 
-Obey the shared contracts in `../CONTRACTS.md`. Never call a tool that starts a Hive process. Do not trigger self-healing,
-automation generation, video generation, or another agent workflow.
+Obey the shared contracts in `../CONTRACTS.md`. Never call a tool that starts a Hive process except the scoped self-healing fallback below.
+Do not trigger automation generation, video generation, or another agent workflow.
 
 A routed tool missing from your available tools is grouped, not absent, and
 each host reveals it differently. On GitHub Copilot CLI, past a tool-count
@@ -34,8 +34,8 @@ If it returns `authenticated: false`, stop and reply only:
 > A Voidr não está conectada. Execute `/copilot voidr-setup` (Claude Code: `/voidr:voidr-setup`) para conectar
 > uma Service Account. Depois volte e continue este fluxo.
 
-Read-only analysis does not require write access. Every defect mutation and
-tag change requires `canWrite: true`.
+Read-only analysis does not require write access. Self-healing dispatch, every
+defect mutation, and every tag change require `canWrite: true`.
 
 ## Resolve the execution
 
@@ -166,6 +166,39 @@ Return:
 - recommended next action;
 - missing evidence and alternative explanations.
 
+## Requested correction without a local checkout
+
+Only enter this flow when the user explicitly asks to fix the selected test.
+Analysis requests alone never dispatch a correction. If the linked test
+repository is present in the local workspace, hand the diagnosis to
+`/voidr-generate` for the local edit. If the repository is absent, use the
+platform's self-healing tool instead of stopping or asking the user to clone
+it. Do not treat an unrelated checkout as the linked repository.
+
+1. Use the authoritative `planId` and selected test from this analysis. Read
+   `test_plans_get_test_plan` if the module or suite slug or linked repository
+   remains unresolved. Confirm the exact `moduleSlug`, `suiteSlug`, and
+   `testCaseSlug`; never guess them from a title or file path. If the plan has
+   no linked repository, report that missing binding and stop.
+2. Use `voidr_workspace_inspect` to determine whether that linked repository
+   has a local checkout. If it does, continue with `/voidr-generate`. If it
+   does not, continue here. A user report that the checkout is missing is
+   sufficient when the platform's repository binding is already known.
+3. Confirm `canWrite: true` from `voidr_auth_status`. Include the observed
+   failure, evidence-backed diagnosis, execution ID, and the user's requested
+   change in `reason`. Keep constraints such as unchanged selectors or
+   assertions verbatim. Do not claim the proposed change is safe when the
+   evidence does not support it.
+4. Call `self_healing_trigger` once with `testPlanId`, `moduleSlug`,
+   `suiteSlug`, `caseSlug` (the selected `testCaseSlug`), `reason`, and
+   `executionId`. The user's request to fix this test authorizes this
+   dispatch; do not ask again. If the tool rejects
+   the request, report its error and stop rather than retrying through a raw
+   API, shell command, or another workflow.
+5. Report the returned `selfHealingId` and status as a queued background job,
+   not as an applied fix. Include the `Execution` link. Do not claim a commit,
+   PR, passing test, or completed correction until verified separately.
+
 ## Optional defect
 
 Resolve the existing defect before any defect mutation:
@@ -281,6 +314,9 @@ out of scope for this skill.
 | Read the DOM snapshot the failure row reports | `playwright_get_test_dom` |
 | Resolve the selected row's module and suite | `playwright_list_test_results` |
 | Read the expected behavior from the Test Plan case | `test_plans_get_case` |
+| Resolve the selected plan, linked repository, and exact case slugs for a requested fix | `test_plans_get_test_plan` |
+| Check whether the linked test repository is present locally | `voidr_workspace_inspect` |
+| Dispatch a requested fix when the linked repository is absent locally | `self_healing_trigger` |
 | Read governance tag history | `test_plans_get_tag_history` |
 | Check for an existing defect before drafting one | `defects_list_defects` |
 | Read one defect in full before showing or mutating it, and verify every persisted mutation | `defects_get_defect` |
@@ -295,23 +331,22 @@ out of scope for this skill.
 
 Disambiguation:
 
-- Failure analysis reads only the analytical store: use
+- Execution analytics read only the analytical store: use
   `playwright_list_executions` and `playwright_get_execution_analytics`, never
   `executions_list_executions` or `executions_get_execution`, which report
   platform lifecycle status without the evidence this skill requires.
-- Never edit a spec, an action factory, or any repository file here. Applying
-  the correction this diagnosis points to belongs to `/voidr-generate`, which
-  carries the rules that keep the change honest: asserts backed by evidence,
-  no invented cases, no credentials written into specs, and the build gate at
-  the end. Hand the diagnosis over and say which skill continues.
+- Never edit a spec, an action factory, or any repository file here. When the
+  linked checkout is present, hand the diagnosis to `/voidr-generate`, which
+  owns local editing and build validation. When it is absent, use only the
+  scoped self-healing fallback above for an explicitly requested correction.
 - Never call `executions_create_execution`; re-running belongs to
   `/voidr-execute` after a new user request.
 - Never call `test_plans_create_*`, `test_plans_update_test_plan`,
   `test_plans_update_module`, `test_plans_update_suite`,
   `test_plans_update_case`, or `test_plans_populate_test_plan`; the only
-  mutations allowed here are the defect write tools listed above and
-  `test_plans_update_test_case_tag`, each behind its own confirmation and
-  verified with a read-back (`defects_get_defect` or `test_plans_get_case`).
+  mutations allowed here are the scoped self-healing dispatch, the defect
+  write tools listed above, and `test_plans_update_test_case_tag`. Defect
+  and tag mutations require their own confirmation and read-back.
 - `defects_update_defect` never changes status or assignee; those transitions
   use `defects_update_defect_status` and `defects_assign_defect` exclusively.
 - `defects_create_defect_with_issue` requires an explicitly selected tracker
@@ -320,4 +355,5 @@ Disambiguation:
   creation tool.
 - Never mutate a defect from a list summary: load it with
   `defects_get_defect` first.
-- Never call workspace, release, or deploy tools from this skill.
+- Never call workspace tools other than read-only `voidr_workspace_inspect`,
+  or call release or deploy tools from this skill.

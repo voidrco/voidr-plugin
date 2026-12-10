@@ -73,6 +73,7 @@
     "playwright_get_step_frames",
     "assistant_context_get_step_detail",
     "failure_analysis_get_context",
+    "self_healing_trigger",
     "file_embeddings_search_documents",
     "defects_list_defects",
     "defects_get_defect",
@@ -146,6 +147,7 @@
     "defects_assign_defect",
     "executions_create_execution",
     "executions_cancel_execution",
+    "self_healing_trigger",
     "evidence_reports_create",
     "echo_journeys_create_plan",
     "echo_journeys_create_draft",
@@ -205,7 +207,6 @@
     "recording_interpret_journey",
     "test_plan_generation_generate_test_plan_draft",
     "test_plan_generation_apply_test_plan_draft",
-    "failure_reports_self_healing_trigger",
     "system_batch_execute"
   ],
   "forbiddenShellFragments": [
@@ -218,6 +219,7 @@
     "test_plan_generation_generate_test_plan_draft",
     "test_plan_generation_apply_test_plan_draft",
     "failure_reports_self_healing_trigger",
+    "self_healing_trigger",
     "system_batch_execute",
     "orchestrator-automation-test",
     "orchestrator-self-healing",

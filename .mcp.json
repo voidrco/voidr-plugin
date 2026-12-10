@@ -113,6 +113,7 @@
         "playwright_get_step_frames",
         "assistant_context_get_step_detail",
         "failure_analysis_get_context",
+        "self_healing_trigger",
         "file_embeddings_search_documents",
         "defects_list_defects",
         "defects_get_defect",

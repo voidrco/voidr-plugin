@@ -60,10 +60,6 @@ test(
         'test-plan-generation.tools.ts',
         'handleApplyDraft'
       ],
-      failure_reports_self_healing_trigger: [
-        'failure-reports.tools.ts',
-        'triggerSelfHealingBypass'
-      ],
       system_batch_execute: ['batch-execute.tools.ts', 'registry.callTool']
     }
 

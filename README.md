@@ -104,6 +104,46 @@ Service-side LLM. Reads and deterministic Test Plan writes remain available.
 `npm run validate` checks both manifest-based hosts and the shared policy;
 the DSH adapter and skill contracts are covered by the test suite.
 
+## Codex (manual integration)
+
+Codex can load the shared Voidr skills from the repository marketplace. The
+local MCP bridge must be registered separately, and Codex does not run the
+Copilot/Claude lifecycle hooks. Do not assume their workflow gates are active
+in Codex. This path requires Node.js 22 or newer and the Codex CLI.
+
+Run once in a terminal:
+
+```sh
+git clone https://github.com/voidrco/voidr-plugin.git "$HOME/voidr-plugin"
+codex plugin marketplace add "$HOME/voidr-plugin"
+codex plugin add voidr@voidrco
+codex mcp add voidr --env NODE_USE_ENV_PROXY=1 \
+  --env VOIDR_MCP_ORIGIN=https://platform.voidr.co \
+  -- node "$HOME/voidr-plugin/scripts/voidr-mcp-bridge.mjs"
+codex mcp get voidr
+```
+
+Start `codex` from the repository where you want to work. In the Codex chat,
+invoke `$voidr:voidr-connect`; it checks the selected local Service Account and
+opens the official Voidr browser login if none is available. Do not run
+`npx voidr login` or paste credentials into the chat.
+
+## Cursor and Devin (direct MCP connection)
+
+Cursor and Devin are not packaged plugin hosts in this repository. The
+**Apps & Extensões** panel in Voidr Platform offers a separate direct MCP
+connection with a role-scoped Service Account:
+
+- Cursor: generate the configuration in the panel and save it as
+  `.cursor/mcp.json` in the project. Cursor also supports
+  `~/.cursor/mcp.json` for a user-wide connection.
+- Devin: in **Customize → MCPs → Add custom MCP**, select HTTP and enter the
+  URL and `Authorization` header generated in the panel.
+
+These connections provide the remote Voidr MCP tools. They do not install the
+plugin skills, local bridge, or lifecycle hooks. Cloning this repository is
+not part of either direct MCP setup.
+
 ## Local development
 
 ```sh

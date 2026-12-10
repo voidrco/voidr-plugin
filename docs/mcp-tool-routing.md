@@ -82,7 +82,7 @@ new VivoNow validation evidence merely because it was reviewed here.
 | `test_plans_list_test_plans` | `voidr-context` | User selection of an existing plan. Never an error fallback. |
 | `voidr_select_test_plan` | `voidr-context` | Validate and bind the exact plan the user named; a successful switch resets plan-scoped session context. |
 | `voidr_reset_test_plan_creation` | — (nenhuma skill) | After the user explicitly cancels a failed creation, clear only the bridge's in-memory retry lock and idempotency key. Never changes platform state. |
-| `test_plans_get_test_plan` | `voidr-generate`, `voidr-execute` | Read one explicitly selected plan; verify persisted content and real slugs. |
+| `test_plans_get_test_plan` | `voidr-generate`, `voidr-execute`, `voidr-failure-analysis` | Read one explicitly selected plan; verify persisted content and real slugs. Failure analysis uses it only to resolve a requested fix. |
 | `test_plans_get_test_counts` | `voidr-execute` | Post-deploy synchronization verification only. |
 | `test_plans_create_test_plan` | — (nenhuma skill) | First mutation of an approved new plan; must return the linked `repository`. |
 | `test_plans_populate_test_plan` | — (nenhuma skill) | Bulk write immediately after a complete creation response, same approved flow. |
@@ -98,7 +98,7 @@ new VivoNow validation evidence merely because it was reviewed here.
 
 | Tool | Owner skills | Purpose |
 | --- | --- | --- |
-| `voidr_workspace_inspect` | `voidr-context` | List workspace checkouts: origin matching and read-only context candidates. |
+| `voidr_workspace_inspect` | `voidr-context`, `voidr-failure-analysis` | List workspace checkouts: origin matching and read-only context candidates. Failure analysis checks whether the linked test repository is local. |
 | `voidr_workspace_git_context` | — (nenhuma skill) | Branch/diff feature inference for the developer-first flow only. Returns the changed hunks so scenarios stay scoped to the change, and reports `repositoriesNotInspected` when the workspace holds more repositories than one call covers (re-call with `repositoryPath`). |
 | `voidr_workspace_bootstrap_test_repository` | `voidr-context` | Initialize the test-project skeleton in a confirmed empty destination, or in an origin-matching checkout that lacks test-project files. Never clones, and no tool does: a plan whose repository Voidr already provisioned is refused here, because that checkout is created by the user cloning it — the clone proves their access to a repository living in Voidr's organization. Detects an existing checkout by origin and returns `reusedExistingCheckout`. |
 | `voidr_workspace_select_test_repository` | `voidr-context` | Register a user-selected existing repository when the plan has no linked repository. |
@@ -160,6 +160,12 @@ store; they never report or change platform lifecycle state.
 | `playwright_get_trace_events` | Trace-backed step and DOM timeline. |
 | `playwright_get_test_history` | Cross-execution recurrence. |
 | `playwright_get_test_dom` | DOM snapshot when the failure row reports one. |
+
+For an explicitly requested test fix when the linked repository is absent from
+the local workspace, `voidr-failure-analysis` may call
+`self_healing_trigger` once with the exact plan and case slugs,
+the execution ID and the evidence-backed reason. A queued result is not a
+completed fix. Local repository edits remain with `voidr-generate`.
 
 ## Support documentation
 

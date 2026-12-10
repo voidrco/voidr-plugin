@@ -76,6 +76,7 @@ test('DSH treats unknown tools as a terminal branch error instead of looping', (
   ]) assert.match(combined, new RegExp(`\\bmcp__voidr__${tool}\\b`), tool)
 
   assert.doesNotMatch(skills['voidr-failure-analysis'], /\bvoidr_auth_status\b/)
+  assert.doesNotMatch(skills['voidr-failure-analysis'], /\bself_healing_trigger\b/)
 })
 
 test('DSH spec reads documents uploaded by its widget instead of searching the application index', () => {

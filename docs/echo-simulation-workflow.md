@@ -25,7 +25,7 @@ For local development, `VOIDR_MCP_URL` selects the local MCP endpoint and
    node alone does not mean the goal succeeded. Original scenarios may use `provenance: "ORIGINAL"` without
    invented document references. Document-derived scenarios retain real source codes.
 4. Return a review link using the selected platform origin and the actual IDs:
-   `/echo/journeys?app=<applicationId>&plan=<testPlanId>&draft=<draftId>`.
+   `/echo/<applicationId>/all/journeys?plan=<testPlanId>&draft=<draftId>`.
    Review validation issues and the scenario matrix. Publish the exact reviewed
    revision with `echo_journeys_publish_draft`. Use the returned canonical
    `publication.moduleSlug` and scenario IDs for data binding and execution; a

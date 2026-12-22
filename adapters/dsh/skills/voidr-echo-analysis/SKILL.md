@@ -137,23 +137,17 @@ Optional follow-ups belong in prose.
     is historical while `summary.judgeConfiguration` contains the active
     published/default threshold per environment and any pending draft. State
     active and unpublished values separately whenever they differ.
-16. A monitoring report is a delivery action, not an analysis preview. It may
-    be sent only to the authenticated member resolved by the server, never to an
-    address supplied in chat, and only after a separate explicit confirmation.
-
 
 <additional-workflows>
 All detailed capabilities remain available. Read only the relevant section of
 references/detailed-workflows.md before these operations:
-- One-shot validation, persona feedback, real calls, execution cancellation,
-  rejudging, defect creation and monitoring-report delivery: action/confirmation
-  workflows. Existing preflight, ownership and approval gates are mandatory.
+- Persona feedback, real calls, execution cancellation,
+  rejudging and defect creation: action/confirmation workflows. Existing preflight, ownership and approval gates are mandatory.
 - Overview customization: the studio/outside-studio workflow and native proposals.
 - Regulatory interpretation, criterion analysis, causal evidence, exhaustive
   delivery, widgets or rendering recovery: reporting/evidence workflow.
-Use references/tool-routing.md for less common capability routing,
-references/one-shot.md for one-shot validation, references/safety.md for action
-boundaries. Do not read the complete reference catalog before a simple question.
+Use references/tool-routing.md for less common capability routing and
+references/safety.md for action boundaries. Do not read the complete reference catalog before a simple question.
 Images, documents, voice, WhatsApp and cross-surface handoffs retain their normal
 attachment, channel, authorization and confirmation contracts.
 </additional-workflows>

@@ -7,11 +7,6 @@ const generateSkill = await readFile(
   'utf8'
 )
 
-const echoReportSkill = await readFile(
-  new URL('../skills/voidr-echo-report/SKILL.md', import.meta.url),
-  'utf8'
-)
-
 const sharedContracts = await readFile(
   new URL('../skills/CONTRACTS.md', import.meta.url),
   'utf8'
@@ -37,13 +32,4 @@ test('shared contract preserves authoritative user directives across chat and fo
   assert.match(sharedContracts, /custom wins/i)
   assert.match(sharedContracts, /Runtime evidence defines what\s+did happen/i)
   assert.match(sharedContracts, /Never rewrite the instruction to match a trace/i)
-})
-
-test('Echo report skill is authenticated, closed-period, and confirmation gated', () => {
-  assert.match(echoReportSkill, /Call `voidr_auth_status`[\s\S]*first platform action/i)
-  assert.match(echoReportSkill, /previous complete Monday-to-Sunday/i)
-  assert.match(echoReportSkill, /previous complete calendar month/i)
-  assert.match(echoReportSkill, /Do not call `echo_generate_monitoring_report` in this turn/i)
-  assert.match(echoReportSkill, /Never ask for,[\s\S]*pass a recipient address/i)
-  assert.match(echoReportSkill, /timeout is not proof of failure or success/i)
 })

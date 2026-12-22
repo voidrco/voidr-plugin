@@ -17,7 +17,6 @@
       },
       "tools": [
         "echo_list_applications",
-        "echo_generate_monitoring_report",
         "echo_list_sessions",
         "echo_get_session",
         "echo_get_session_transcript",

@@ -23,13 +23,6 @@
 
 ## Other writes
 
-- Generate monitoring report: resolve the exact application and complete civil
-  date range, show the inclusive dates, timezone, artifacts and signed-in-member
-  delivery, then wait for a separate explicit confirmation. Pass no recipient;
-  the server resolves it from the authenticated actor. A successful queued or
-  running job is not delivery; only a completed job confirms it. The platform
-  tracks progress. A timeout is not proof of delivery and must not trigger a
-  blind retry.
 - Cancel execution: confirm id/current status and that active shards stop;
   persisted sessions remain.
 - Rejudge session: confirm method CURRENT or ORIGINAL; previous judge attempts

@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "safeRemoteTools": [
     "echo_list_applications",
-    "echo_generate_monitoring_report",
     "echo_list_sessions",
     "echo_get_session",
     "echo_get_session_transcript",
@@ -120,7 +119,6 @@
     "echo_rejudge_session"
   ],
   "writeRemoteTools": [
-    "echo_generate_monitoring_report",
     "echo_begin_defect_investigation",
     "echo_commit_defect_investigation",
     "echo_prepare_defect_review",

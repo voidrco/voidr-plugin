@@ -17,13 +17,7 @@ This plugin guides a developer from “I want to develop tests in Voidr” throu
 8. creating an execution after a second confirmation;
 9. analyzing a failed execution from ClickHouse-backed Playwright evidence.
 
-It also exposes the authenticated Voidr Echo report workflow. Ask for a daily,
-weekly, monthly, or custom-period Echo monitoring report; the plugin resolves
-the application and complete civil-day range, presents the exact delivery for
-confirmation, then generates and emails the report to the signed-in member.
-The server deliberately accepts no arbitrary recipient address.
-
-Version `0.2.27` also exposes the Echo defect investigation and review tools
+Version `0.2.27` exposes the Echo defect investigation and review tools
 through the shared MCP bridge used by Copilot and Claude. The flow reads
 official sessions, transcripts and frozen judge evidence, compares existing
 defects, and submits one grounded behavior through the server's validation
@@ -53,9 +47,6 @@ and discarded after the account is created and validated.
 To run an already-automated plan without the development workflow, invoke
 `/copilot:voidr-execute` on Copilot, or `/voidr:voidr-execute`
 on Claude Code.
-
-To generate an Echo report explicitly, invoke `/copilot:voidr-echo-report` on
-Copilot, or `/voidr:voidr-echo-report` on Claude Code.
 
 ## Echo simulation workflow
 

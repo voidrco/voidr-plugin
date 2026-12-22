@@ -141,9 +141,6 @@ cannot contradict a full-list total by its partial sum.
     is historical while `summary.judgeConfiguration` contains the active
     published/default threshold per environment and any pending draft. State
     active and unpublished values separately whenever they differ.
-16. A monitoring report is a delivery action, not an analysis preview. It may
-    be sent only to the authenticated member resolved by the server, never to an
-    address supplied in chat, and only after a separate explicit confirmation.
 
 ## Context
 
@@ -431,23 +428,6 @@ Read only the reference needed for the current request:
 - Entity semantics and lifecycle boundaries: `references/ontology.md`
 - Tool selection and screen-aware intent map: `references/tool-routing.md`
 - Confirmed actions, PSTN and sensitive-data rules: `references/safety.md`
-- One prompt → canonical setup → evaluated interaction → evidence:
-  `references/one-shot.md`. Use this for "validação one-shot", "teste agora",
-  or an ad-hoc customer-persona validation, even when no Journey exists yet.
-
-## One-shot validation
-
-Follow `references/one-shot.md`: `echo_plan_validation` → setup confirmation →
-`echo_prepare_validation` → execution confirmation → `echo_execute_validation`
-→ `echo_get_validation`. A saved proposal is preparatory state, not permission
-to materialize resources or call the customer agent. Preserve `validationId`
-across turns and hosts. The regular execution state machine below is for
-existing-run requests, not a substitute for one-shot lifecycle tracking.
-
-On web, pass `validationId` into `echo_execution_confirmation`; its
-`echo.confirm_validation` action calls `echo_execute_validation`, never
-`echo_create_execution`. On Teams or another host without widgets, present the
-same exact summary in text and wait for an explicit reply in a later turn.
 
 For ambiguous semantics, read `voidr-echo://ontology` before answering.
 
@@ -494,31 +474,6 @@ follows the normal read, explain, confirm rule with the current revision.
    the proposal and performs no write.
 7. On success, state the execution id/status and let the persistent Echo panel
    own live progress. Never recreate inputs from prose or widget fields.
-
-## Monitoring report confirmation state machine
-
-`resolve_period → summarize_delivery → confirm → queue_job → platform_progress`
-
-1. Resolve the exact application with `echo_list_applications` when it is not
-   already unambiguous in the current Echo context.
-2. Resolve an inclusive range of complete civil days. "Daily" means the
-   previous complete day. "Weekly" means the previous complete Monday-to-Sunday
-   week. For a custom request, use the exact inclusive dates supplied by the
-   user. Default to `America/Sao_Paulo` only when no organization timezone was
-   requested.
-3. Before any write, state the application, inclusive start and end dates,
-   timezone, that HTML/XLSX/Markdown/PDF will be generated, and that delivery
-   goes only to the signed-in member's email. Ask for explicit confirmation and
-   stop. Do not call `echo_generate_monitoring_report` in this turn.
-4. On the user's separate unambiguous approval, call
-   `echo_generate_monitoring_report` once with the exact previously summarized
-   inputs and `confirmed: true`. Never accept or construct a recipient field.
-5. The tool returns a durable `jobId` and `state`. A successful request with
-   `queued` or `running` means accepted, not generated or delivered. Report the
-   returned state and let the platform report panel track progress; do not poll
-   by repeating a write. Claim delivery only for a returned `completed` job.
-   Failed, timed-out or pending requests do not confirm email delivery. Never
-   retry blindly; repeated requests can reuse the same durable job.
 
 ## Overview customization
 

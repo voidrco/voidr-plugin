@@ -31,13 +31,6 @@ Routing invariants:
 | `voidr_echo_selection_read` | `voidr-echo-simulate` | Discover journeys and scenarios, read saved selections or schedules, and preview the exact scope. |
 | `voidr_echo_selection_write` | `voidr-echo-simulate` | Save or edit a selection, schedule direct chat, or start a reviewed execution when requested. |
 
-## Echo monitoring reports
-
-| Tool | Owner skills | Purpose |
-| --- | --- | --- |
-| `echo_list_applications` | `voidr-echo-report` | Resolve the exact Echo application from the authenticated organization before proposing a report. |
-| `echo_generate_monitoring_report` | `voidr-echo-report` | After a separate explicit confirmation, generate and email the evidence-bound report for an inclusive range of complete civil days. Delivery is restricted to the authenticated member; the tool accepts no recipient address. |
-
 ## Echo defect investigations
 
 Available for explicit Echo defect requests. These tools do not extend the

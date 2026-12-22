@@ -76,11 +76,6 @@ playground or Hive session parameters.
 
 ## Journeys and executions
 
-- Ad-hoc one-shot validation from an intent/persona prompt: read `one-shot.md`;
-  use `echo_plan_validation`, `echo_prepare_validation`,
-  `echo_execute_validation`, `echo_get_validation`. These create canonical
-  resources when approved; do not route to notebook import or playground.
-
 - Journey inventory: `echo_list_journeys`; exact Journey: `echo_get_journey`.
   It includes at most the first 100 flow versions and `flowPagination`; use
   `echo_list_journey_flows` with the same plan/module and explicit pages for
@@ -285,22 +280,13 @@ playground or Hive session parameters.
 
 ## Operations and auxiliary flows
 
-- On-demand daily, weekly or custom-period monitoring report:
-  `echo_generate_monitoring_report`. Follow the dedicated report confirmation
-  state machine in SKILL.md. Use only complete civil days and send only to the
-  server-resolved signed-in member; the tool intentionally has no recipient
-  argument. Its durable jobId/state tracks the request; queued/running is not
-  delivery. The platform report panel owns progress.
 - Schedules are currently read-only through `echo_list_schedules`; do not route
   to generic schedule writes because they can trigger unreviewed real calls.
 - Real-participant orders: `echo_list_human_tests` / `echo_get_human_test`.
   Describe persisted lifecycle only; do not claim an operational marketplace
   from schema/data existence.
-- Imported-call batches: `echo_list_imports` / `echo_get_import`.
 - Persona playground history is explicitly non-evaluated:
   `echo_list_playground_sessions` / `echo_get_playground_session`.
-- In-progress manual chat: `echo_get_manual_chat_session`; its completed
-  evaluated artifact is read through the normal session tools.
 - Knowledge PR/repository reconciliation: `echo_get_knowledge_change_run`.
 - Organization glossary: `echo_list_glossary`, `echo_get_glossary_term`,
   `echo_get_glossary_facets`.
